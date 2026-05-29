@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practica de tipos de req</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171b3f;
+      --muted: #5f647b;
+      --line: #dce0ef;
+      --paper: #f6f7fb;
+      --surface: #ffffff;
+      --accent: #4a4de7;
+      --accent-strong: #2527aa;
+      --accent-soft: #00a8e8;
+      --good: #12805c;
+      --bad: #b3343a;
+      --warn: #a76518;
+      --shadow: 0 18px 50px rgba(23, 27, 63, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(0, 168, 232, 0.16), transparent 36%),
+        linear-gradient(120deg, rgba(74, 77, 231, 0.10), rgba(0, 168, 232, 0.08)),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1080px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 22px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      min-width: 130px;
+      height: 42px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: #fff;
+      font-weight: 850;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+      font-size: 1.2rem;
+    }
+
+    .mark-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      margin-left: 3px;
+      transform: translateY(-5px);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .language-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .language-button {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .language-button[aria-pressed="true"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74, 77, 231, 0.16);
+    }
+
+    main {
+      display: grid;
+      place-items: center;
+    }
+
+    .panel {
+      width: min(920px, 100%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(215, 221, 232, 0.95);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-body {
+      padding: clamp(22px, 4vw, 42px);
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .intro-copy h2 {
+      font-size: clamp(1.8rem, 4.2vw, 3.5rem);
+      line-height: 1;
+      letter-spacing: 0;
+      max-width: 720px;
+    }
+
+    .intro-copy p {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .score-preview {
+      min-height: 260px;
+      border-left: 1px solid var(--line);
+      padding-left: 28px;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+    }
+
+    .score-number {
+      font-size: 5.5rem;
+      line-height: 0.9;
+      font-weight: 850;
+      color: var(--accent);
+      letter-spacing: 0;
+    }
+
+    .score-preview p {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+      color: #fff;
+    }
+
+    .primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .secondary {
+      background: #e9eef6;
+      color: var(--ink);
+    }
+
+    .quiz-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #e7ecf4;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+      transition: width 180ms ease;
+    }
+
+    .live-score {
+      min-width: 116px;
+      text-align: right;
+      font-weight: 800;
+      color: var(--accent-strong);
+    }
+
+    .case-title {
+      font-size: clamp(1.35rem, 3vw, 2rem);
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin-bottom: 16px;
+    }
+
+    .case-text {
+      color: var(--ink);
+      line-height: 1.58;
+      font-size: 1.05rem;
+      white-space: pre-line;
+    }
+
+    .answer-area {
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    select {
+      width: 100%;
+      min-height: 50px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+    }
+
+    .feedback {
+      margin-top: 22px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 16px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.visible {
+      display: block;
+    }
+
+    .feedback.good {
+      border-color: rgba(22, 134, 95, 0.35);
+      background: rgba(22, 134, 95, 0.08);
+    }
+
+    .feedback.bad {
+      border-color: rgba(179, 52, 58, 0.35);
+      background: rgba(179, 52, 58, 0.08);
+    }
+
+    .feedback strong.good-text {
+      color: var(--good);
+    }
+
+    .feedback strong.bad-text {
+      color: var(--bad);
+    }
+
+    .results-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .final-score {
+      width: 150px;
+      height: 150px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent-soft));
+      color: #fff;
+      font-size: 3.2rem;
+      font-weight: 850;
+      letter-spacing: 0;
+    }
+
+    .results-copy h2 {
+      font-size: clamp(1.7rem, 4vw, 3rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .results-copy p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 1.05rem;
+    }
+
+    .mistakes {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .mistake {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfcfe;
+    }
+
+    .mistake h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .mistake p {
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.96rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .language-bar {
+        justify-content: flex-start;
+      }
+
+      .start-grid,
+      .results-header {
+        grid-template-columns: 1fr;
+      }
+
+      .score-preview {
+        min-height: auto;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 22px;
+      }
+
+      .quiz-top {
+        grid-template-columns: 1fr;
+      }
+
+      .live-score {
+        text-align: left;
+      }
+
+      .final-score {
+        width: 120px;
+        height: 120px;
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-label="Avature">Avature<span class="mark-dot" aria-hidden="true"></span></div>
+        <div>
+          <h1 data-i18n="appTitle">Practica de tipos de req</h1>
+          <p class="subtitle" data-i18n="appSubtitle">Entrenamiento rapido para elegir el tipo correcto de requisicion.</p>
+        </div>
+      </div>
+      <div class="language-bar" aria-label="Idioma">
+        <button class="language-button" type="button" data-lang="es" aria-pressed="true"><span aria-hidden="true">🇦🇷</span> Español</button>
+        <button class="language-button" type="button" data-lang="en" aria-pressed="false"><span aria-hidden="true">🇺🇸</span> English</button>
+        <button class="language-button" type="button" data-lang="it" aria-pressed="false"><span aria-hidden="true">🇮🇹</span> Italiano</button>
+        <button class="language-button" type="button" data-lang="co" aria-pressed="false"><span aria-hidden="true">🇦🇷</span> Cordobes</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="start-screen" class="panel">
+        <div class="panel-body start-grid">
+          <div class="intro-copy">
+            <h2 data-i18n="startTitle">Elegir bien la req es medio partido ganado.</h2>
+            <p data-i18n="startText">Vas a ver 10 situaciones. En cada una, elegi el tipo de req desde un dropdown sin pistas extra. Cada respuesta correcta suma 1 punto.</p>
+            <div class="actions">
+              <button id="start-button" class="primary" type="button" data-i18n="startButton">Empezar practica</button>
+            </div>
+          </div>
+          <aside class="score-preview" aria-label="Vista previa del puntaje">
+            <div class="score-number">10</div>
+            <p data-i18n="scorePreview">El objetivo es llegar a 10/10 y revisar los errores al final.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="quiz-screen" class="panel hidden" aria-live="polite">
+        <div class="quiz-top">
+          <div>
+            <div id="progress-text" class="progress-text"></div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+          <div id="live-score" class="live-score"></div>
+        </div>
+        <div class="panel-body">
+          <h2 id="case-title" class="case-title"></h2>
+          <p id="case-text" class="case-text"></p>
+          <div class="answer-area">
+            <label for="answer-select" data-i18n="answerLabel">Tipo de req</label>
+            <select id="answer-select"></select>
+          </div>
+          <div id="feedback" class="feedback"></div>
+          <div class="actions">
+            <button id="check-button" class="primary" type="button" data-i18n="checkButton">Responder</button>
+            <button id="next-button" class="primary hidden" type="button" data-i18n="nextButton">Siguiente caso</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results-screen" class="panel hidden" aria-live="polite">
+        <div class="panel-body">
+          <div class="results-header">
+            <div id="final-score" class="final-score"></div>
+            <div class="results-copy">
+              <h2 id="results-title"></h2>
+              <p id="results-message"></p>
+            </div>
+          </div>
+          <h3 id="mistakes-title"></h3>
+          <div id="mistakes-list" class="mistakes"></div>
+          <div class="actions">
+            <button id="restart-button" class="primary" type="button" data-i18n="restartButton">Practicar de nuevo</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const reqTypes = [
+      "New Headcount",
+      "Replacement",
+      "Internal Replacement (New Headcount)",
+      "Internal Replacement (Replacement)",
+      "Exception (New Headcount)",
+      "Dedicated Headcount",
+      "Internal Replacement (Dedicated Headcount)",
+      "Internal Mobility Without Replacement"
+    ];
+
+    const content = {
+      es: {
+        appTitle: "Practica de tipos de req",
+        appSubtitle: "Entrenamiento rapido para elegir el tipo correcto de requisicion.",
+        startTitle: "Elegir bien la req es medio partido ganado.",
+        startText: "Vas a ver 10 situaciones. En cada una, elegi el tipo de req desde un dropdown sin pistas extra. Cada respuesta correcta suma 1 punto.",
+        startButton: "Empezar practica",
+        scorePreview: "El objetivo es llegar a 10/10 y revisar los errores al final.",
+        answerLabel: "Tipo de req",
+        placeholder: "Selecciona una opcion",
+        checkButton: "Responder",
+        nextButton: "Siguiente caso",
+        finishButton: "Ver resultado",
+        restartButton: "Practicar de nuevo",
+        correct: "Correcto",
+        incorrect: "Incorrecto",
+        correctAnswer: "Respuesta correcta",
+        progress: "Caso {current} de {total}",
+        liveScore: "Puntaje: {score}/{total}",
+        mistakesTitle: "Resumen de errores",
+        noMistakes: "No hubo errores. Impecable.",
+        resultExcellent: "Excelente. Tenes los tipos de req muy bien calibrados.",
+        resultGood: "Muy bien. Solo conviene repasar los matices de movilidad interna.",
+        resultMedium: "Bien encaminado. Revisa las diferencias entre replacement, internal replacement y excepciones.",
+        resultLow: "Conviene volver a practicar. Estos casos son tramposos a proposito.",
+        yourAnswer: "Tu respuesta",
+        unanswered: "Sin respuesta",
+        cases: [
+          {
+            title: "Tres pases seguidos",
+            text: "Req 1: Account Executive en Sales era Replacement porque Fito Paez habia dejado la compania.\nReq 2: Trueno, que estaba en Customer Care, cubre Req 1 por movilidad interna. Customer Care abre una req para reemplazarlo y queda como Internal Replacement (Replacement).\nReq 3: Abel Pintos, que estaba en Training, cubre Req 2 por movilidad interna. Training necesita abrir una req para reemplazar a Abel.",
+            answer: "Internal Replacement (Replacement)",
+            explanation: "La cadena nace en una req Replacement. En reemplazos encadenados se mantiene el tipo de la primera req de reemplazo, por eso corresponde Internal Replacement (Replacement)."
+          },
+          {
+            title: "El pedido de Nadia",
+            text: "Durante la definicion del Hiring Plan, el equipo de Data decide sumar una posicion nueva de Data Analyst en Buenos Aires. No reemplaza a nadie: el equipo queda con una persona mas.",
+            answer: "New Headcount",
+            explanation: "Es una posicion adicional decidida durante el Hiring Plan. Como suma +1 al headcount planificado, corresponde New Headcount."
+          },
+          {
+            title: "La silla que queda libre",
+            text: "Paulo Dybala deja Avature y su rol de Product Support Specialist tiene que volver a cubrirse. El equipo quiere abrir una req para ocupar exactamente esa vacante.",
+            answer: "Replacement",
+            explanation: "La posicion existe porque alguien dejo la compania. En ese caso se usa Replacement y se informa la persona a reemplazar."
+          },
+          {
+            title: "Cambio de camiseta",
+            text: "Maria Becerra pasa de QA Analyst a QA Referent dentro del mismo equipo. Su rol cambia, pero el equipo decide que no necesita abrir una busqueda para cubrir su posicion anterior.",
+            answer: "Internal Mobility Without Replacement",
+            explanation: "La req se usa solo para registrar la movilidad interna. Como la posicion anterior no se reemplaza, corresponde Internal Mobility Without Replacement."
+          },
+          {
+            title: "Una cuenta importante",
+            text: "Un cliente firma un contrato que requiere un Technical Services Engineer dedicado a su cuenta. La posicion no estaba en el Hiring Plan general, pero el cliente paga ese headcount dedicado.",
+            answer: "Dedicated Headcount",
+            explanation: "La posicion suma headcount fuera del plan porque un cliente requiere un equipo dedicado. Debe identificarse como Dedicated Headcount para poder separarla del resto."
+          },
+          {
+            title: "Efecto domino en Producto",
+            text: "Req 1: Product Designer en UX era New Headcount, aprobada dentro del Hiring Plan.\nJulieta Venegas, que estaba en Marketing Operations, cubre Req 1 por movilidad interna.\nReq 2: Marketing Operations abre una req para reemplazar a Julieta.\nLuego, Duki, que estaba en Events, cubre Req 2 por movilidad interna. Events abre Req 3 para reemplazar a Duki.",
+            answer: "Internal Replacement (New Headcount)",
+            explanation: "La cadena se origina en una req New Headcount. Todas las reqs relacionadas que reemplazan a personas movidas internamente deben conservar Internal Replacement (New Headcount)."
+          },
+          {
+            title: "Lo que aparecio despues",
+            text: "Despues de cerrar el Hiring Plan, Sales Operations detecta una necesidad nueva de Revenue Operations Analyst que no estaba incluida. No viene de un cliente con equipo dedicado y no reemplaza a nadie.",
+            answer: "Exception (New Headcount)",
+            explanation: "Es +1 headcount no incluido originalmente en el plan y no corresponde a dedicated headcount. Por eso es Exception (New Headcount), sujeto a la validacion correspondiente."
+          },
+          {
+            title: "El recorrido de Enzo",
+            text: "Req 1: Technical Consultant para el cliente Aurora era Dedicated Headcount.\nEnzo Fernandez, que trabajaba en Integrations, cubre Req 1 por movilidad interna.\nReq 2: Integrations abre una req para reemplazar a Enzo.\nMas tarde, Valeria Lynch, que estaba en Training, cubre Req 2 por movilidad interna. Training abre Req 3 para reemplazar a Valeria.",
+            answer: "Internal Replacement (Dedicated Headcount)",
+            explanation: "La cadena nace en una req Dedicated Headcount. Aunque haya mas de un movimiento, se mantiene el origen y corresponde Internal Replacement (Dedicated Headcount)."
+          },
+          {
+            title: "Otra vuelta mas",
+            text: "Req 1: Implementation Consultant en Consulting era Replacement porque Lali Esposito habia dejado la compania.\nRodrigo De Paul, que estaba en Account Management, cubre Req 1 por movilidad interna.\nReq 2: Account Management abre una req para reemplazar a Rodrigo.\nKenia OS, de People Analytics, cubre Req 2 por movilidad interna. People Analytics abre Req 3 para reemplazar a Kenia.",
+            answer: "Internal Replacement (Replacement)",
+            explanation: "Aunque el ultimo equipo este reemplazando a Kenia, la primera req que inicio la cadena era Replacement. Por eso se conserva Internal Replacement (Replacement)."
+          },
+          {
+            title: "La mudanza de Nicki",
+            text: "La req original para Backend Developer en Platform era New Headcount. Nicki Nicole, que trabajaba como QA Analyst en Templates, gana esa busqueda interna. Ahora Templates abre una req para reemplazar a Nicki.",
+            answer: "Internal Replacement (New Headcount)",
+            explanation: "La persona se movio internamente para cubrir una req que era New Headcount. La req que reemplaza su puesto anterior hereda ese origen como Internal Replacement (New Headcount)."
+          }
+        ]
+      },
+      en: {
+        appTitle: "Req type practice",
+        appSubtitle: "Quick training to choose the right requisition type.",
+        startTitle: "Choosing the right req is half the game.",
+        startText: "You will see 10 situations. For each one, choose the req type from a dropdown with no extra hints. Each correct answer gives you 1 point.",
+        startButton: "Start practice",
+        scorePreview: "The goal is to reach 10/10 and review mistakes at the end.",
+        answerLabel: "Req type",
+        placeholder: "Select an option",
+        checkButton: "Submit",
+        nextButton: "Next case",
+        finishButton: "See result",
+        restartButton: "Practice again",
+        correct: "Correct",
+        incorrect: "Incorrect",
+        correctAnswer: "Correct answer",
+        progress: "Case {current} of {total}",
+        liveScore: "Score: {score}/{total}",
+        mistakesTitle: "Mistake summary",
+        noMistakes: "No mistakes. Impeccable.",
+        resultExcellent: "Excellent. Your req types are finely tuned.",
+        resultGood: "Very good. It is worth reviewing the internal mobility nuances.",
+        resultMedium: "On the right track. Review the differences between replacement, internal replacement, and exceptions.",
+        resultLow: "It is worth practicing again. These cases are tricky on purpose.",
+        yourAnswer: "Your answer",
+        unanswered: "No answer",
+        cases: []
+      },
+      it: {
+        appTitle: "Pratica sui tipi di req",
+        appSubtitle: "Training rapido per scegliere il tipo corretto di requisizione.",
+        startTitle: "Scegliere bene la req e mezza partita vinta.",
+        startText: "Vedrai 10 situazioni. In ognuna, scegli il tipo di req da un menu a tendina senza indizi extra. Ogni risposta corretta vale 1 punto.",
+        startButton: "Inizia pratica",
+        scorePreview: "L'obiettivo e arrivare a 10/10 e rivedere gli errori alla fine.",
+        answerLabel: "Tipo di req",
+        placeholder: "Seleziona un'opzione",
+        checkButton: "Rispondere",
+        nextButton: "Caso successivo",
+        finishButton: "Vedi risultato",
+        restartButton: "Praticare di nuovo",
+        correct: "Corretto",
+        incorrect: "Non corretto",
+        correctAnswer: "Risposta corretta",
+        progress: "Caso {current} di {total}",
+        liveScore: "Punteggio: {score}/{total}",
+        mistakesTitle: "Riepilogo degli errori",
+        noMistakes: "Nessun errore. Impeccabile.",
+        resultExcellent: "Eccellente. Hai calibrato molto bene i tipi di req.",
+        resultGood: "Molto bene. Conviene solo rivedere le sfumature della mobilita interna.",
+        resultMedium: "Sei sulla strada giusta. Rivedi le differenze tra replacement, internal replacement ed eccezioni.",
+        resultLow: "Conviene praticare di nuovo. Questi casi sono volutamente ingannevoli.",
+        yourAnswer: "La tua risposta",
+        unanswered: "Senza risposta",
+        cases: []
+      },
+      co: {
+        appTitle: "Practica de tipos de req",
+        appSubtitle: "Entrenamiento rapido para elegir el tipo correcto de requisicion.",
+        startTitle: "Elegir bien la req es medio partido ganado, culiao.",
+        startText: "Vas a ver 10 situaciones. En cada una, elegi el tipo de req desde un dropdown sin pistas extra. Cada respuesta correcta suma 1 punto.",
+        startButton: "Arrancar practica",
+        scorePreview: "La gracia es llegar a 10/10 y mirar los errores al final, tranqui.",
+        answerLabel: "Tipo de req",
+        placeholder: "Selecciona una opcion",
+        checkButton: "Responder",
+        nextButton: "Siguiente caso",
+        finishButton: "Ver resultado",
+        restartButton: "Practicar de nuevo",
+        correct: "Correcto",
+        incorrect: "Incorrecto",
+        correctAnswer: "Respuesta correcta",
+        progress: "Caso {current} de {total}",
+        liveScore: "Puntaje: {score}/{total}",
+        mistakesTitle: "Resumen de errores",
+        noMistakes: "No hubo errores. Una locura.",
+        resultExcellent: "Excelente. Tenes los tipos de req finitos, finitos.",
+        resultGood: "Muy bien. Solo repasaria los matices de movilidad interna.",
+        resultMedium: "Venis bien. Hay que repasar replacement, internal replacement y excepciones.",
+        resultLow: "Pegale otra vuelta. Los casos estan medio picantes a proposito.",
+        yourAnswer: "Tu respuesta",
+        unanswered: "Sin respuesta",
+        cases: []
+      }
+    };
+
+    content.en.cases = [
+      {
+        title: "Three moves in a row",
+        text: "Req 1: Account Executive in Sales was Replacement because Fito Paez had left the company.\nReq 2: Trueno, who was in Customer Care, fills Req 1 through internal mobility. Customer Care opens a req to replace him and classifies it as Internal Replacement (Replacement).\nReq 3: Abel Pintos, who was in Training, fills Req 2 through internal mobility. Training needs to open a req to replace Abel.",
+        answer: "Internal Replacement (Replacement)",
+        explanation: "The chain starts with a Replacement req. In chained replacements, keep the type used in the first replacement req, so this is Internal Replacement (Replacement)."
+      },
+      {
+        title: "Nadia's request",
+        text: "During the Hiring Plan definition, the Data team decides to add a new Data Analyst position in Buenos Aires. It does not replace anyone: the team will have one additional person.",
+        answer: "New Headcount",
+        explanation: "This is an additional position decided during the Hiring Plan. Since it adds +1 planned headcount, the right type is New Headcount."
+      },
+      {
+        title: "The empty seat",
+        text: "Paulo Dybala leaves Avature and his Product Support Specialist role needs to be filled again. The team wants to open a req for that exact vacancy.",
+        answer: "Replacement",
+        explanation: "The position exists because someone left the company. In that case, use Replacement and indicate the person being replaced."
+      },
+      {
+        title: "Changing shirts",
+        text: "Maria Becerra moves from QA Analyst to QA Referent within the same team. Her role changes, but the team decides it does not need to open a search to cover her previous position.",
+        answer: "Internal Mobility Without Replacement",
+        explanation: "The req is used only to track the internal mobility. Since the previous position will not be replaced, the right type is Internal Mobility Without Replacement."
+      },
+      {
+        title: "An important account",
+        text: "A client signs a contract requiring a Technical Services Engineer dedicated to their account. The position was not in the general Hiring Plan, but the client pays for that dedicated headcount.",
+        answer: "Dedicated Headcount",
+        explanation: "The position adds headcount outside the plan because a client requires a dedicated team. It should be identified as Dedicated Headcount so it can be separated from the rest."
+      },
+      {
+        title: "Product domino effect",
+        text: "Req 1: Product Designer in UX was New Headcount, approved in the Hiring Plan.\nJulieta Venegas, who was in Marketing Operations, fills Req 1 through internal mobility.\nReq 2: Marketing Operations opens a req to replace Julieta.\nThen Duki, who was in Events, fills Req 2 through internal mobility. Events opens Req 3 to replace Duki.",
+        answer: "Internal Replacement (New Headcount)",
+        explanation: "The chain originates in a New Headcount req. Every related req that replaces someone who moved internally should keep Internal Replacement (New Headcount)."
+      },
+      {
+        title: "What showed up later",
+        text: "After the Hiring Plan is closed, Sales Operations detects a new need for a Revenue Operations Analyst that was not included. It is not tied to a client with a dedicated team and it does not replace anyone.",
+        answer: "Exception (New Headcount)",
+        explanation: "This is +1 headcount that was not originally included in the plan, and it is not dedicated headcount. That makes it Exception (New Headcount), subject to the right validation."
+      },
+      {
+        title: "Enzo's route",
+        text: "Req 1: Technical Consultant for client Aurora was Dedicated Headcount.\nEnzo Fernandez, who worked in Integrations, fills Req 1 through internal mobility.\nReq 2: Integrations opens a req to replace Enzo.\nLater, Valeria Lynch, who was in Training, fills Req 2 through internal mobility. Training opens Req 3 to replace Valeria.",
+        answer: "Internal Replacement (Dedicated Headcount)",
+        explanation: "The chain starts with a Dedicated Headcount req. Even with more than one move, the origin is preserved, so this is Internal Replacement (Dedicated Headcount)."
+      },
+      {
+        title: "One more turn",
+        text: "Req 1: Implementation Consultant in Consulting was Replacement because Lali Esposito had left the company.\nRodrigo De Paul, who was in Account Management, fills Req 1 through internal mobility.\nReq 2: Account Management opens a req to replace Rodrigo.\nKenia OS, from People Analytics, fills Req 2 through internal mobility. People Analytics opens Req 3 to replace Kenia.",
+        answer: "Internal Replacement (Replacement)",
+        explanation: "Even though the last team is replacing Kenia, the first req that started the chain was Replacement. That means the type remains Internal Replacement (Replacement)."
+      },
+      {
+        title: "Nicki's move",
+        text: "The original req for Backend Developer in Platform was New Headcount. Nicki Nicole, who worked as a QA Analyst in Templates, wins that internal search. Templates now opens a req to replace Nicki.",
+        answer: "Internal Replacement (New Headcount)",
+        explanation: "The person moved internally to fill a req that was New Headcount. The req replacing the previous position inherits that origin as Internal Replacement (New Headcount)."
+      }
+    ];
+
+    content.it.cases = [
+      {
+        title: "Tre passaggi di fila",
+        text: "Req 1: Account Executive in Sales era Replacement perche Fito Paez aveva lasciato l'azienda.\nReq 2: Trueno, che era in Customer Care, copre Req 1 tramite mobilita interna. Customer Care apre una req per sostituirlo e la classifica come Internal Replacement (Replacement).\nReq 3: Abel Pintos, che era in Training, copre Req 2 tramite mobilita interna. Training deve aprire una req per sostituire Abel.",
+        answer: "Internal Replacement (Replacement)",
+        explanation: "La catena nasce da una req Replacement. Nelle sostituzioni concatenate si mantiene il tipo usato nella prima req di sostituzione, quindi e Internal Replacement (Replacement)."
+      },
+      {
+        title: "La richiesta di Nadia",
+        text: "Durante la definizione dell'Hiring Plan, il team Data decide di aggiungere una nuova posizione di Data Analyst a Buenos Aires. Non sostituisce nessuno: il team avra una persona in piu.",
+        answer: "New Headcount",
+        explanation: "E una posizione aggiuntiva decisa durante l'Hiring Plan. Poiche aggiunge +1 headcount pianificato, il tipo corretto e New Headcount."
+      },
+      {
+        title: "La sedia che resta libera",
+        text: "Paulo Dybala lascia Avature e il suo ruolo di Product Support Specialist deve essere coperto di nuovo. Il team vuole aprire una req per quella stessa vacanza.",
+        answer: "Replacement",
+        explanation: "La posizione esiste perche una persona ha lasciato l'azienda. In questo caso si usa Replacement e si indica la persona da sostituire."
+      },
+      {
+        title: "Cambio di maglia",
+        text: "Maria Becerra passa da QA Analyst a QA Referent dentro lo stesso team. Il suo ruolo cambia, ma il team decide che non serve aprire una ricerca per coprire la posizione precedente.",
+        answer: "Internal Mobility Without Replacement",
+        explanation: "La req serve solo per registrare la mobilita interna. Poiche la posizione precedente non sara sostituita, il tipo corretto e Internal Mobility Without Replacement."
+      },
+      {
+        title: "Un account importante",
+        text: "Un cliente firma un contratto che richiede un Technical Services Engineer dedicato al suo account. La posizione non era nell'Hiring Plan generale, ma il cliente paga quell'headcount dedicato.",
+        answer: "Dedicated Headcount",
+        explanation: "La posizione aggiunge headcount fuori dal piano perche un cliente richiede un team dedicato. Deve essere identificata come Dedicated Headcount per separarla dalle altre posizioni."
+      },
+      {
+        title: "Effetto domino in Product",
+        text: "Req 1: Product Designer in UX era New Headcount, approvata nell'Hiring Plan.\nJulieta Venegas, che era in Marketing Operations, copre Req 1 tramite mobilita interna.\nReq 2: Marketing Operations apre una req per sostituire Julieta.\nPoi Duki, che era in Events, copre Req 2 tramite mobilita interna. Events apre Req 3 per sostituire Duki.",
+        answer: "Internal Replacement (New Headcount)",
+        explanation: "La catena nasce da una req New Headcount. Tutte le req correlate che sostituiscono persone spostate internamente devono mantenere Internal Replacement (New Headcount)."
+      },
+      {
+        title: "Quello che appare dopo",
+        text: "Dopo la chiusura dell'Hiring Plan, Sales Operations rileva un nuovo bisogno di Revenue Operations Analyst che non era incluso. Non viene da un cliente con team dedicato e non sostituisce nessuno.",
+        answer: "Exception (New Headcount)",
+        explanation: "E +1 headcount non incluso originariamente nel piano e non e dedicated headcount. Per questo e Exception (New Headcount), soggetto alla validazione corretta."
+      },
+      {
+        title: "Il percorso di Enzo",
+        text: "Req 1: Technical Consultant per il cliente Aurora era Dedicated Headcount.\nEnzo Fernandez, che lavorava in Integrations, copre Req 1 tramite mobilita interna.\nReq 2: Integrations apre una req per sostituire Enzo.\nPiu tardi, Valeria Lynch, che era in Training, copre Req 2 tramite mobilita interna. Training apre Req 3 per sostituire Valeria.",
+        answer: "Internal Replacement (Dedicated Headcount)",
+        explanation: "La catena nasce da una req Dedicated Headcount. Anche con piu di un movimento, l'origine si conserva, quindi e Internal Replacement (Dedicated Headcount)."
+      },
+      {
+        title: "Un altro giro",
+        text: "Req 1: Implementation Consultant in Consulting era Replacement perche Lali Esposito aveva lasciato l'azienda.\nRodrigo De Paul, che era in Account Management, copre Req 1 tramite mobilita interna.\nReq 2: Account Management apre una req per sostituire Rodrigo.\nKenia OS, da People Analytics, copre Req 2 tramite mobilita interna. People Analytics apre Req 3 per sostituire Kenia.",
+        answer: "Internal Replacement (Replacement)",
+        explanation: "Anche se l'ultimo team sta sostituendo Kenia, la prima req che ha avviato la catena era Replacement. Quindi si mantiene Internal Replacement (Replacement)."
+      },
+      {
+        title: "Lo spostamento di Nicki",
+        text: "La req originale per Backend Developer in Platform era New Headcount. Nicki Nicole, che lavorava come QA Analyst in Templates, vince quella ricerca interna. Templates ora apre una req per sostituire Nicki.",
+        answer: "Internal Replacement (New Headcount)",
+        explanation: "La persona si e spostata internamente per coprire una req che era New Headcount. La req che sostituisce la sua posizione precedente eredita quell'origine come Internal Replacement (New Headcount)."
+      }
+    ];
+
+    content.co.cases = content.es.cases.map((item) => ({
+      title: item.title,
+      text: item.text,
+      answer: item.answer,
+      explanation: item.explanation
+    }));
+
+    const startScreen = document.querySelector("#start-screen");
+    const quizScreen = document.querySelector("#quiz-screen");
+    const resultsScreen = document.querySelector("#results-screen");
+    const startButton = document.querySelector("#start-button");
+    const restartButton = document.querySelector("#restart-button");
+    const checkButton = document.querySelector("#check-button");
+    const nextButton = document.querySelector("#next-button");
+    const answerSelect = document.querySelector("#answer-select");
+    const feedback = document.querySelector("#feedback");
+    const caseTitle = document.querySelector("#case-title");
+    const caseText = document.querySelector("#case-text");
+    const progressText = document.querySelector("#progress-text");
+    const progressFill = document.querySelector("#progress-fill");
+    const liveScore = document.querySelector("#live-score");
+    const finalScore = document.querySelector("#final-score");
+    const resultsTitle = document.querySelector("#results-title");
+    const resultsMessage = document.querySelector("#results-message");
+    const mistakesTitle = document.querySelector("#mistakes-title");
+    const mistakesList = document.querySelector("#mistakes-list");
+    const languageButtons = document.querySelectorAll(".language-button");
+
+    let lang = "es";
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let mistakes = [];
+    let questionOrder = [];
+
+    function t(key) {
+      return content[lang][key];
+    }
+
+    function translateStaticText() {
+      document.documentElement.lang = lang === "co" ? "es" : lang;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = t(node.dataset.i18n);
+      });
+      languageButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+      });
+      populateOptions(false);
+      if (!quizScreen.classList.contains("hidden")) {
+        renderQuestion();
+      }
+    }
+
+    function shuffleCopy(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function hasObviousAnswerPattern(order, cases) {
+      const theoryOrder = new Map(reqTypes.map((type, index) => [type, index]));
+      let ascendingPairs = 0;
+      let repeatedPairs = 0;
+
+      for (let index = 1; index < order.length; index += 1) {
+        const previousAnswer = cases[order[index - 1]].answer;
+        const currentAnswer = cases[order[index]].answer;
+        if (currentAnswer === previousAnswer) {
+          repeatedPairs += 1;
+        }
+        if (theoryOrder.get(currentAnswer) > theoryOrder.get(previousAnswer)) {
+          ascendingPairs += 1;
+        }
+      }
+
+      return ascendingPairs >= 7 || repeatedPairs >= 2;
+    }
+
+    function buildQuestionOrder(cases) {
+      let order = cases.map((item, index) => index);
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        order = shuffleCopy(order);
+        if (!hasObviousAnswerPattern(order, cases)) {
+          return order;
+        }
+      }
+      return order;
+    }
+
+    function populateOptions(shouldShuffle) {
+      const selected = answerSelect.value;
+      answerSelect.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = t("placeholder");
+      answerSelect.appendChild(placeholder);
+      const options = shouldShuffle ? shuffleCopy(reqTypes) : reqTypes;
+      options.forEach((type) => {
+        const option = document.createElement("option");
+        option.value = type;
+        option.textContent = type;
+        answerSelect.appendChild(option);
+      });
+      answerSelect.value = selected;
+    }
+
+    function showScreen(screen) {
+      [startScreen, quizScreen, resultsScreen].forEach((item) => item.classList.add("hidden"));
+      screen.classList.remove("hidden");
+    }
+
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      mistakes = [];
+      questionOrder = buildQuestionOrder(content[lang].cases);
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const cases = content[lang].cases;
+      if (questionOrder.length !== cases.length) {
+        questionOrder = cases.map((item, index) => index);
+      }
+      const item = cases[questionOrder[currentIndex]];
+      answered = false;
+      answerSelect.disabled = false;
+      populateOptions(true);
+      answerSelect.value = "";
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+      checkButton.classList.remove("hidden");
+      nextButton.classList.add("hidden");
+      nextButton.textContent = currentIndex === cases.length - 1 ? t("finishButton") : t("nextButton");
+      caseTitle.textContent = item.title;
+      caseText.textContent = item.text;
+      progressText.textContent = t("progress")
+        .replace("{current}", currentIndex + 1)
+        .replace("{total}", cases.length);
+      liveScore.textContent = t("liveScore")
+        .replace("{score}", score)
+        .replace("{total}", cases.length);
+      progressFill.style.width = `${(currentIndex / cases.length) * 100}%`;
+    }
+
+    function checkAnswer() {
+      if (answered) {
+        return;
+      }
+
+      const cases = content[lang].cases;
+      const item = cases[questionOrder[currentIndex]];
+      const selected = answerSelect.value;
+      const isCorrect = selected === item.answer;
+
+      answered = true;
+      answerSelect.disabled = true;
+      checkButton.classList.add("hidden");
+      nextButton.classList.remove("hidden");
+
+      if (isCorrect) {
+        score += 1;
+        feedback.className = "feedback visible good";
+        feedback.innerHTML = `<strong class="good-text">${t("correct")}.</strong> ${item.explanation}`;
+      } else {
+        mistakes.push({
+          caseNumber: currentIndex + 1,
+          title: item.title,
+          selected: selected || t("unanswered"),
+          correct: item.answer,
+          explanation: item.explanation
+        });
+        feedback.className = "feedback visible bad";
+        feedback.innerHTML = `<strong class="bad-text">${t("incorrect")}.</strong> ${t("correctAnswer")}: <strong>${item.answer}</strong>. ${item.explanation}`;
+      }
+
+      liveScore.textContent = t("liveScore")
+        .replace("{score}", score)
+        .replace("{total}", cases.length);
+      progressFill.style.width = `${((currentIndex + 1) / cases.length) * 100}%`;
+      nextButton.focus();
+    }
+
+    function nextQuestion() {
+      const cases = content[lang].cases;
+      if (currentIndex === cases.length - 1) {
+        showResults();
+        return;
+      }
+      currentIndex += 1;
+      renderQuestion();
+    }
+
+    function showResults() {
+      const total = content[lang].cases.length;
+      showScreen(resultsScreen);
+      finalScore.textContent = `${score}/${total}`;
+
+      if (score >= 9) {
+        resultsTitle.textContent = t("resultExcellent");
+      } else if (score >= 7) {
+        resultsTitle.textContent = t("resultGood");
+      } else if (score >= 4) {
+        resultsTitle.textContent = t("resultMedium");
+      } else {
+        resultsTitle.textContent = t("resultLow");
+      }
+
+      resultsMessage.textContent = t("liveScore")
+        .replace("{score}", score)
+        .replace("{total}", total);
+      mistakesTitle.textContent = t("mistakesTitle");
+      mistakesList.innerHTML = "";
+
+      if (mistakes.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = t("noMistakes");
+        mistakesList.appendChild(empty);
+        return;
+      }
+
+      mistakes.forEach((mistake) => {
+        const article = document.createElement("article");
+        article.className = "mistake";
+        article.innerHTML = `
+          <h3>${t("progress").replace("{current}", mistake.caseNumber).replace("{total}", total)}: ${mistake.title}</h3>
+          <p><strong>${t("yourAnswer")}:</strong> ${mistake.selected}</p>
+          <p><strong>${t("correctAnswer")}:</strong> ${mistake.correct}</p>
+          <p>${mistake.explanation}</p>
+        `;
+        mistakesList.appendChild(article);
+      });
+    }
+
+    languageButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        lang = button.dataset.lang;
+        translateStaticText();
+      });
+    });
+
+    startButton.addEventListener("click", startQuiz);
+    restartButton.addEventListener("click", startQuiz);
+    checkButton.addEventListener("click", checkAnswer);
+    nextButton.addEventListener("click", nextQuestion);
+
+    translateStaticText();
+  </script>
+</body>
+</html>
